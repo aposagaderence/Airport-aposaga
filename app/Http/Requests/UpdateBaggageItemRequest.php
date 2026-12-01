@@ -28,20 +28,29 @@ class UpdateBaggageItemRequest extends FormRequest
 
         return [
             'passenger_id' => [
-                'required', 'integer', 'exists:passengers,id',
+                'required',
+                'integer',
+                'exists:passengers,id',
             ],
             'flight_id' => [
-                'required', 'integer', 'exists:flights,id',
+                'required',
+                'integer',
+                'exists:flights,id',
             ],
             'bag_tag_number' => [
-                'required', 'string', 'max:50',
+                'required',
+                'string',
+                'max:50',
                 'regex:/^[A-Za-z0-9-]+$/',
                 Rule::unique('baggage_items', 'bag_tag_number')->ignore(
                     $baggageItem instanceof BaggageItem ? $baggageItem->id : $baggageItem
                 ),
             ],
             'bag_weight_kg' => [
-                'required', 'numeric', 'gt:0', 'max:999999.99',
+                'required',
+                'numeric',
+                'gt:0',
+                'max:999999.99',
             ],
         ];
     }
