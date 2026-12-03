@@ -41,7 +41,7 @@ class UpdateBaggageItemRequest extends FormRequest
                 'required',
                 'string',
                 'max:50',
-                'regex:/^[A-Za-z0-9-]+$/',
+                'regex:/^[0-9]+$/',
                 Rule::unique('baggage_items', 'bag_tag_number')->ignore(
                     $baggageItem instanceof BaggageItem ? $baggageItem->id : $baggageItem
                 ),
@@ -59,6 +59,7 @@ class UpdateBaggageItemRequest extends FormRequest
     {
         return [
             'bag_tag_number.unique' => 'This bag tag is already registered.',
+            'bag_tag_number.regex' => 'The bag tag may contain only numbers.',
             'bag_weight_kg.gt' => 'Bag weight must be greater than zero.',
         ];
     }

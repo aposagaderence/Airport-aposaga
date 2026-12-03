@@ -123,31 +123,38 @@ class OperationalPagesTest extends TestCase
         $this->post(route('baggage-items.store'), [
             'passenger_id' => $passenger->id,
             'flight_id' => $flight->id,
-            'bag_tag_number' => ' bag-123 ',
+            'bag_tag_number' => ' 00123 ',
             'bag_weight_kg' => 32.01,
         ])->assertRedirect(route('baggage-items.index'));
 
-        $baggage = BaggageItem::where('bag_tag_number', 'BAG-123')->firstOrFail();
+        $baggage = BaggageItem::where('bag_tag_number', '00123')->firstOrFail();
         $this->assertTrue($baggage->heavy_cargo);
         $this->assertFalse(Schema::hasColumn('baggage_items', 'heavy_cargo'));
 
         $this->put(route('baggage-items.update', $baggage), [
             'passenger_id' => $passenger->id,
             'flight_id' => $flight->id,
-            'bag_tag_number' => 'bag-456',
+            'bag_tag_number' => '00456',
             'bag_weight_kg' => 32,
         ])->assertRedirect(route('baggage-items.index'));
 
         $this->assertDatabaseHas('baggage_items', [
             'id' => $baggage->id,
-            'bag_tag_number' => 'BAG-456',
+            'bag_tag_number' => '00456',
         ]);
         $this->assertFalse($baggage->fresh()->heavy_cargo);
+
+        $this->put(route('baggage-items.update', $baggage), [
+            'passenger_id' => $passenger->id,
+            'flight_id' => $flight->id,
+            'bag_tag_number' => '45A6',
+            'bag_weight_kg' => 32,
+        ])->assertSessionHasErrors('bag_tag_number');
 
         $this->get(route('baggage-items.index'))
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
-                ->where('baggageItems.0.bag_tag_number', 'BAG-456')
+                ->where('baggageItems.0.bag_tag_number', '00456')
                 ->where('baggageItems.0.passenger.passenger_name', 'Test Passenger')
                 ->where('baggageItems.0.flight.flight_code', 'AP123')
                 ->missing('baggageItems.0.screening_logs'));
@@ -295,21 +302,28 @@ class OperationalPagesTest extends TestCase
         BaggageItem::create([
             'passenger_id' => $passenger->id,
             'flight_id' => $flight->id,
-            'bag_tag_number' => 'BAG-LOWER',
+            'bag_tag_number' => '00123',
             'bag_weight_kg' => 12,
         ]);
 
         $this->post(route('baggage-items.store'), [
             'passenger_id' => $passenger->id,
             'flight_id' => $flight->id,
-            'bag_tag_number' => ' bag-lower ',
+            'bag_tag_number' => ' 00123 ',
             'bag_weight_kg' => 12,
         ])->assertSessionHasErrors('bag_tag_number');
 
         $this->post(route('baggage-items.store'), [
             'passenger_id' => $passenger->id,
             'flight_id' => $flight->id,
-            'bag_tag_number' => ['BAG-ARRAY'],
+            'bag_tag_number' => '12-3',
+            'bag_weight_kg' => 12,
+        ])->assertSessionHasErrors('bag_tag_number');
+
+        $this->post(route('baggage-items.store'), [
+            'passenger_id' => $passenger->id,
+            'flight_id' => $flight->id,
+            'bag_tag_number' => ['123'],
             'bag_weight_kg' => 12,
         ])->assertSessionHasErrors('bag_tag_number');
     }
